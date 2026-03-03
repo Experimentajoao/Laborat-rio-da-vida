@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma Interativa: Origem da Vida</title>
+    <style>
+        /* ========================================================= */
+        /* ESTILOS DA PLATAFORMA GERAL (MENU E TELA CENTRAL)         */
+        /* ========================================================= */
+        :root {
+            --hub-primaria: #2c3e50;
+            --hub-secundaria: #34495e;
+            --hub-destaque: #3498db;
+            --hub-texto: #ecf0f1;
+            --hub-fundo: #f4f6f7;
+        }
+
+        body {
+            margin: 0; padding: 0; display: flex; height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden; background-color: var(--hub-fundo);
+        }
+
+        /* --- MENU LATERAL --- */
+        .menu-lateral {
+            width: 280px; display: flex; flex-direction: column;
+            background: linear-gradient(180deg, var(--hub-primaria) 0%, var(--hub-secundaria) 100%);
+            color: var(--hub-texto); box-shadow: 5px 0 15px rgba(0,0,0,0.2); z-index: 10;
+        }
+
+        .marca-logo { padding: 30px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+        .marca-logo h2 { margin: 0; font-size: 1.5rem; color: #fff; }
+        .marca-logo span { font-size: 0.85rem; color: #bdc3c7; }
+
+        .nav-links { display: flex; flex-direction: column; gap: 5px; padding: 0 15px; }
+
+        .nav-btn {
+            background: transparent; color: #bdc3c7; border: none; padding: 15px 20px;
+            text-align: left; font-size: 1.1rem; font-weight: 600; border-radius: 8px;
+            cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 10px;
+        }
+        .nav-btn:hover { background: rgba(255,255,255,0.05); color: white; transform: translateX(5px); }
+        .nav-btn.ativo { background: var(--hub-destaque); color: white; box-shadow: 0 4px 10px rgba(52, 152, 219, 0.4); }
+
+        .rodape-menu { margin-top: auto; padding: 20px; text-align: center; font-size: 0.8rem; color: #7f8c8d; border-top: 1px solid rgba(255,255,255,0.1); }
+
+        /* --- TELA CENTRAL --- */
+        .tela-principal { flex: 1; display: flex; flex-direction: column; position: relative; }
+
+        .cabecalho-aula {
+            height: 60px; background: white; display: flex; align-items: center;
+            padding: 0 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); z-index: 5; flex-shrink: 0;
+        }
+        .cabecalho-aula h3 { margin: 0; color: var(--hub-primaria); font-weight: 600;}
+
+        /* Onde o simulador vai rodar */
+        .tela-simulador { width: 100%; height: calc(100% - 60px); border: none; display: none; background: transparent; }
+
+        /* Tela Inicial */
+        #boas-vindas { display: flex; flex-direction: column; align-items: center; justify-content: center; height: calc(100% - 60px); }
+        #boas-vindas h1 { color: var(--hub-primaria); font-size: 3rem; margin-bottom: 10px; }
+        #boas-vindas p { color: #7f8c8d; font-size: 1.2rem; }
+        .icone-gigante { font-size: 5rem; margin-bottom: 20px;}
+    </style>
+</head>
+<body>
+
+    <nav class="menu-lateral">
+        <div class="marca-logo">
+            <h2>Origem da Vida</h2>
+            <span>Laboratório Virtual</span>
+        </div>
+
+        <div class="nav-links">
+            <button class="nav-btn" onclick="mostrarSimulador('template-redi', 'Experimento de Francesco Redi', this)">
+                <span>🪰</span> 1. F. Redi
+            </button>
+            <button class="nav-btn" onclick="mostrarSimulador('template-spallanzani', 'Spallanzani vs Needham', this)">
+                <span>🔥</span> 2. Spallanzani
+            </button>
+            <button class="nav-btn" onclick="mostrarSimulador('template-pasteur', 'Experimento de Louis Pasteur', this)">
+                <span>🦢</span> 3. L. Pasteur
+            </button>
+            <button class="nav-btn" onclick="mostrarSimulador('template-miller', 'Experimento de Miller-Urey', this)">
+                <span>⚡</span> 4. Miller-Urey
+            </button>
+        </div>
+
+        <div class="rodape-menu">
+            Desenvolvido por<br>
+            <strong style="color: #3498db;">@experimentajoao</strong><br>
+            Soluções no Ensino de Ciências
+        </div>
+    </nav>
+
+    <main class="tela-principal">
+        <div class="cabecalho-aula">
+            <h3 id="titulo-aula">Selecione um simulador no menu ao lado</h3>
+        </div>
+
+        <div id="boas-vindas">
+            <div class="icone-gigante">🔬</div>
+            <h1>Laboratório Virtual</h1>
+            <p>Selecione um experimento no menu lateral para iniciar a aula.</p>
+        </div>
+
+        <iframe id="visor-tela" class="tela-simulador"></iframe>
+    </main>
+
+
+    <template id="template-redi">
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        /* CSS: EXPERIMENTO DE REDI (ATUALIZADO E BIOLÓGICO) */
+        :root { --redi-primaria: #e74c3c; --redi-secundaria: #2c3e50; --redi-fundo: #ecf0f1; --vidro-borda: #bdc3c7; }
+        body { font-family: 'Segoe UI', sans-serif; background: radial-gradient(circle at center, #ffffff, #e0e6ed); color: var(--redi-secundaria); text-align: center; margin: 0; padding: 20px; height: 100vh; overflow-y: auto;}
+        h1 { margin-top: 0; font-size: 2.2rem; margin-bottom: 5px; color: var(--redi-secundaria); }
+        .subtitulo { color: #7f8c8d; font-size: 1.1rem; margin-bottom: 20px; }
+
+        /* Painel de Controles */
+        .painel-topo { background: white; padding: 15px 30px; border-radius: 15px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; }
+        .contador-box { font-size: 1.5rem; font-weight: bold; color: var(--redi-primaria); background: #fdedec; padding: 10px 20px; border-radius: 10px; min-width: 120px; text-align: center; }
+        .btn { padding: 12px 20px; font-size: 1rem; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 8px; transition: all 0.2s;}
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.15); }
+        .btn-play { background-color: #3498db; color: white; }
+        .btn-play.ativo { background-color: #e67e22; }
+        .btn-reset { background-color: #95a5a6; color: white; }
+
+        /* Painel Didático */
+        .painel-didatico { background: #fff3e0; border-left: 5px solid var(--redi-primaria); padding: 15px; border-radius: 8px; margin: 0 auto 30px auto; max-width: 800px; font-size: 1.1rem; font-weight: 500; color: #d35400; text-align: left; min-height: 55px; display: flex; align-items: center;}
+
+        /* Bancada e Frascos */
+        .bancada { display: flex; justify-content: center; flex-wrap: wrap; gap: 50px; padding: 30px; background: rgba(255,255,255,0.6); border-radius: 20px; box-shadow: inset 0 0 20px rgba(0,0,0,0.05); position: relative; max-width: 1000px; margin: 0 auto; }
+        .unidade { display: flex; flex-direction: column; align-items: center; width: 200px; }
+        
+        .controles-tampa { display: flex; background: #bdc3c7; border-radius: 8px; padding: 4px; margin-bottom: 25px; width: 100%; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .btn-toggle { flex: 1; padding: 8px; border: none; background: transparent; cursor: pointer; border-radius: 6px; font-size: 0.9rem; font-weight: bold; color: #555; transition: 0.3s;}
+        .btn-toggle.ativo { background: white; color: var(--redi-primaria); box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
+        .frasco-visual { position: relative; width: 160px; height: 220px; }
+        
+        .vidro-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+        .linha-vidro { fill: rgba(255,255,255,0.4); stroke: var(--vidro-borda); stroke-width: 4; stroke-linejoin: round; }
+        
+        .tampa { position: absolute; top: -15px; left: 0; width: 160px; opacity: 0; z-index: 10; transition: opacity 0.3s; }
+        .tampa.ativa { opacity: 1; }
+        .tampa-gaze { height: 25px; background: repeating-linear-gradient(45deg, #ecf0f1, #ecf0f1 2px, #bdc3c7 2px, #bdc3c7 4px); border: 3px solid #95a5a6; border-radius: 8px; left: 5px; width: 150px; top: -10px;}
+        .tampa-rolha { height: 35px; background: #d35400; border-radius: 5px 5px 0 0; border: 3px solid #873600; width: 130px; left: 15px; top: -25px; }
+
+        .carne { position: absolute; bottom: 15px; left: 20px; width: 120px; height: 60px; background: #e74c3c; border-radius: 15px 15px 5px 5px; z-index: 2; transition: background-color 2s ease; box-shadow: inset -10px -10px 20px rgba(0,0,0,0.2); }
+
+        /* BIOLOGIA */
+        .bio-container { position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.5s; z-index: 20; display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; align-items: center;}
+        .bio-container.ativo { opacity: 1; }
+        .ovo { width: 3px; height: 3px; background: white; border-radius: 50%; box-shadow: 1px 1px 1px rgba(0,0,0,0.3); }
+        .larva { width: 12px; height: 5px; background: #FFF9E6; border-radius: 40%; box-shadow: inset -1px -1px 3px rgba(0,0,0,0.3); border: 1px solid #dcdde1; animation: larva-mexer 1.5s infinite alternate ease-in-out; }
+        .larva:nth-child(odd) { animation-duration: 2s; animation-direction: alternate-reverse; }
+        @keyframes larva-mexer { 0% { transform: rotate(-10deg) scaleX(1); } 100% { transform: rotate(15deg) scaleX(0.8) translateY(2px); } }
+        .pupa { width: 14px; height: 7px; background: #4a2e15; border-radius: 8px; border: 1px solid #2c1a0a; box-shadow: 2px 2px 3px rgba(0,0,0,0.4); transform: rotate(20deg); }
+        .mosca-voando { font-size: 1.5rem; position: absolute; }
+        .mosca-1 { animation: voo1 4s infinite alternate ease-in-out; }
+        .mosca-2 { animation: voo2 5s infinite alternate-reverse ease-in-out; left: 40px;}
+        @keyframes voo1 { 0% { transform: translate(0,0) rotate(0deg); } 100% { transform: translate(20px, -30px) rotate(10deg); } }
+        @keyframes voo2 { 0% { transform: translate(0,0) rotate(0deg); } 100% { transform: translate(-30px, 15px) rotate(-15deg); } }
+
+        .pos-moscas-fora { top: -80px; left: 40px; width: 80px; height: 80px; }
+        .pos-moscas-dentro { bottom: 50px; left: 40px; width: 80px; height: 50px; z-index: 4; }
+        .pos-carne { bottom: 35px; left: 35px; width: 90px; height: 30px; z-index: 5; }
+        .pos-gaze { top: -20px; left: 35px; width: 90px; height: 20px; z-index: 15; }
+    </style>
+</head>
+<body>
+    <div class="conteudo-principal">
+        <h1>Experimento de Francesco Redi</h1>
+        <p class="subtitulo">A Biologia da Decomposição: A vida surge da carne ou de outros seres vivos?</p>
+        <div class="painel-topo">
+            <div class="contador-box" id="redi-dia">Dia: 0</div>
+            <button class="btn btn-play" id="redi-btn-play" onclick="RediApp.togglePlay()">▶️ Iniciar Tempo</button>
+            <button class="btn btn-reset" onclick="RediApp.reset()">🔄 Reiniciar</button>
+        </div>
+        <div class="painel-didatico" id="redi-legenda">
+            <strong>Dia 0:</strong> Carne fresca colocada nos frascos. Selecione o tipo de tampa e inicie o tempo.
+        </div>
+        <div class="bancada">
+            <div class="unidade" id="u-1">
+                <div class="controles-tampa">
+                    <button class="btn-toggle ativo" onclick="RediApp.mudarTampa(1, 'aberto', this)">Aberto</button>
+                    <button class="btn-toggle" onclick="RediApp.mudarTampa(1, 'gaze', this)">Gaze</button>
+                    <button class="btn-toggle" onclick="RediApp.mudarTampa(1, 'rolha', this)">Rolha</button>
+                </div>
+                <div class="frasco-visual">
+                    <div class="tampa tampa-gaze" id="t-gaze-1"></div>
+                    <div class="tampa tampa-rolha" id="t-rolha-1"></div>
+                    <svg class="vidro-svg" viewBox="0 0 160 220"><path class="linha-vidro" d="M 20 20 L 20 180 C 20 200 30 210 50 210 L 110 210 C 130 210 140 200 140 180 L 140 20" /></svg>
+                    <div class="carne" id="carne-1"></div>
+                    <div class="bio-container pos-moscas-fora" id="moscas-f-1"><div class="mosca-voando mosca-1">🪰</div><div class="mosca-voando mosca-2">🪰</div></div>
+                    <div class="bio-container pos-gaze" id="ovos-g-1"><div class="ovo"></div><div class="ovo"></div><div class="ovo"></div><div class="ovo"></div></div>
+                    <div class="bio-container pos-gaze" id="larvas-g-1"><div class="larva"></div><div class="larva"></div><div class="larva"></div></div>
+                    <div class="bio-container pos-gaze" id="pupas-g-1"><div class="pupa"></div><div class="pupa"></div></div>
+                    <div class="bio-container pos-carne" id="ovos-c-1"><div class="ovo"></div><div class="ovo"></div><div class="ovo"></div><div class="ovo"></div><div class="ovo"></div><div class="ovo"></div></div>
+                    <div class="bio-container pos-carne" id="larvas-c-1"><div class="larva"></div><div class="larva"></div><div class="larva"></div><div class="larva"></div><div class="larva"></div></div>
+                    <div class="bio-container pos-carne" id="pupas-c-1"><div class="pupa"></div><div class="pupa"></div><div class="pupa"></div><div class="pupa"></div></div>
+                    <div class="bio-container pos-moscas-dentro" id="moscas-d-1"><div class="mosca-voando mosca-1">🪰</div></div>
+                </div>
+            </div>
+            <div class="unidade" id="u-2">
+                <div class="controles-tampa">
+                    <button class="btn-toggle" onclick="RediApp.mudarTampa(2, 'aberto', this)">Aberto</button>
+                    <button class="btn-toggle ativo" onclick="RediApp.mudarTampa(2, 'gaze', this)">Gaze</button>
+                    <button class="btn-toggle" onclick="RediApp.mudarTampa(2, 'rolha', this)">Rolha</button>
+                </div>
+                <div class="frasco-visual">
+                    <div class="tampa tampa-gaze ativa" id="t-gaze-2"></div>
+                    <div class="tampa tampa-rolha" id="t-rolha-2"></div>
+                    <svg class="vidro-svg" viewBox="0 0 160 220"><path class="linha-vidro" d="M 20 20 L 20 180 C 20 200 30 210 50 210 L 110 210 C 130 210 140 200 140 180 L 140 20" /></svg>
+                    <div class="carne" id="carne-2"></div>
+                    <div class="bio-container pos-moscas-fora" id="moscas-f-2"><div class="mosca-voando mosca-1">🪰</div><div class="mosca-voando mosca-2">🪰</div></div>
+                    <div class="bio-container pos-gaze" id="ovos-g-2"><div class="ovo"></div><div class="ovo"></div><div class="ovo"></div><div class="ovo"></div></div>
+                    <div class="bio-container pos-gaze" id="larvas-g-2"><div class="larva"></div><div class="larva"></div><div class="larva"></div></div>
+                    <div class="bio-container pos-gaze" id="pupas-g-2"><div class="pupa"></div><div class="pupa"></div></div>
+                    <div class="bio-container pos-carne" id="ovos-c-2"><div class="ovo"></div><div class="ovo"></div><div class="ovo"></div></div>
+                    <div class="bio-container pos-carne" id="larvas-c-2"><div class="larva"></div><div class="larva"></div><div class="larva"></div></div>
+                    <div class="bio-container pos-carne" id="pupas-c-2"><div class="pupa"></div><div class="pupa"></div></div>
+                    <div class="bio-container pos-moscas-dentro" id="moscas-d-2"><div class="mosca-voando mosca-1">🪰</div></div>
+                </div>
+            </div>
+            <div class="unidade" id="u-3">
+                <div class="controles-tampa">
+                    <button class="btn-toggle" onclick="RediApp.mudarTampa(3, 'aberto', this)">Aberto</button>
+                    <button class="btn-toggle" onclick="RediApp.mudarTampa(3, 'gaze', this)">Gaze</button>
+                    <button class="btn-toggle ativo" onclick="RediApp.mudarTampa(3, 'rolha', this)">Rolha</button>
+                </div>
+                <div class="frasco-visual">
+                    <div class="tampa tampa-gaze" id="t-gaze-3"></div>
+                    <div class="tampa tampa-rolha ativa" id="t-rolha-3"></div>
+                    <svg class="vidro-svg" viewBox="0 0 160 220"><path class="linha-vidro" d="M 20 20 L 20 180 C 20 200 30 210 50 210 L 110 210 C 130 210 140 200 140 180 L 140 20" /></svg>
+                    <div class="carne" id="carne-3"></div>
+                    <div class="bio-container pos-moscas-fora" id="moscas-f-3"><div class="mosca-voando mosca-1">🪰</div><div class="mosca-voando mosca-2">🪰</div></div>
+                    <div class="bio-container pos-gaze" id="ovos-g-3"><div class="ovo"></div><div class="ovo"></div></div>
+                    <div class="bio-container pos-gaze" id="larvas-g-3"><div class="larva"></div></div>
+                    <div class="bio-container pos-gaze" id="pupas-g-3"><div class="pupa"></div></div>
+                    <div class="bio-container pos-carne" id="ovos-c-3"><div class="ovo"></div><div class="ovo"></div></div>
+                    <div class="bio-container pos-carne" id="larvas-c-3"><div class="larva"></div></div>
+                    <div class="bio-container pos-carne" id="pupas-c-3"><div class="pupa"></div></div>
+                    <div class="bio-container pos-moscas-dentro" id="moscas-d-3"><div class="mosca-voando mosca-1">🪰</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        var RediApp = {
+            dia: 0, intervalo: null, rodando: false, tampas: { 1: 'aberto', 2: 'gaze', 3: 'rolha' },
+            mudarTampa: function(id, tipo, btnElemento) {
+                this.tampas[id] = tipo;
+                var irmaos = btnElemento.parentElement.children;
+                for (var i = 0; i < irmaos.length; i++) { irmaos[i].classList.remove('ativo'); }
+                btnElemento.classList.add('ativo');
+                document.getElementById('t-gaze-' + id).classList.remove('ativa');
+                document.getElementById('t-rolha-' + id).classList.remove('ativa');
+                if (tipo === 'gaze') document.getElementById('t-gaze-' + id).classList.add('ativa');
+                if (tipo === 'rolha') document.getElementById('t-rolha-' + id).classList.add('ativa');
+                this.atualizarBiologia();
+            },
+            avancar: function() {
+                if (this.dia < 10) { this.dia++; this.atualizarBiologia(); } else { this.pausar(); }
+            },
+            togglePlay: function() {
+                if (this.rodando) { this.pausar(); } else {
+                    if (this.dia >= 10) this.reset();
+                    this.rodando = true;
+                    document.getElementById('redi-btn-play').innerText = '⏸️ Pausar';
+                    document.getElementById('redi-btn-play').classList.add('ativo');
+                    var self = this;
+                    this.intervalo = setInterval(function() { self.avancar(); }, 1800);
+                }
+            },
+            pausar: function() {
+                this.rodando = false; clearInterval(this.intervalo);
+                document.getElementById('redi-btn-play').innerText = '▶️ Iniciar Tempo';
+                document.getElementById('redi-btn-play').classList.remove('ativo');
+            },
+            reset: function() {
+                this.pausar(); this.dia = 0;
+                this.mudarTampa(1, 'aberto', document.querySelector('#u-1 .controles-tampa .btn-toggle:nth-child(1)'));
+                this.mudarTampa(2, 'gaze', document.querySelector('#u-2 .controles-tampa .btn-toggle:nth-child(2)'));
+                this.mudarTampa(3, 'rolha', document.querySelector('#u-3 .controles-tampa .btn-toggle:nth-child(3)'));
+                this.atualizarBiologia();
+            },
+            atualizarBiologia: function() {
+                document.getElementById('redi-dia').innerText = "Dia: " + this.dia;
+                var legenda = document.getElementById('redi-legenda');
+                if (this.dia === 0) legenda.innerHTML = "<strong>Dia 0:</strong> Carne fresca colocada nos frascos. Selecione o tipo de tampa e inicie o tempo.";
+                else if (this.dia <= 2) legenda.innerHTML = "<strong>Dias 1-2:</strong> Moscas são atraídas pelo odor e depositam ovos onde conseguem pousar.";
+                else if (this.dia <= 4) legenda.innerHTML = "<strong>Dias 3-4:</strong> Os ovos eclodem. Larvas brancas (tapuros) começam a se alimentar.";
+                else if (this.dia <= 7) legenda.innerHTML = "<strong>Dias 5-7:</strong> As larvas crescem e se transformam em pupas (casulos duros e escuros).";
+                else legenda.innerHTML = "<strong>Dias 8-10:</strong> O ciclo se completa! Novas moscas emergem das pupas. A geração é espontânea?";
+
+                for (var i = 1; i <= 3; i++) {
+                    var tampa = this.tampas[i]; var carne = document.getElementById('carne-' + i);
+                    if (this.dia === 0) carne.style.backgroundColor = '#e74c3c';
+                    else if (this.dia <= 3) carne.style.backgroundColor = '#c0392b';
+                    else if (this.dia <= 6) carne.style.backgroundColor = '#7a3e35';
+                    else carne.style.backgroundColor = '#4e5a42';
+
+                    var moscasF = document.getElementById('moscas-f-' + i); var ovosC = document.getElementById('ovos-c-' + i);
+                    var larvasC = document.getElementById('larvas-c-' + i); var pupasC = document.getElementById('pupas-c-' + i);
+                    var moscasD = document.getElementById('moscas-d-' + i); var ovosG = document.getElementById('ovos-g-' + i);
+                    var larvasG = document.getElementById('larvas-g-' + i); var pupasG = document.getElementById('pupas-g-' + i);
+
+                    moscasF.classList.remove('ativo'); ovosC.classList.remove('ativo'); larvasC.classList.remove('ativo'); pupasC.classList.remove('ativo'); moscasD.classList.remove('ativo');
+                    ovosG.classList.remove('ativo'); larvasG.classList.remove('ativo'); pupasG.classList.remove('ativo');
+
+                    if (this.dia >= 1) moscasF.classList.add('ativo');
+
+                    if (tampa === 'aberto') {
+                        if (this.dia >= 2 && this.dia <= 3) ovosC.classList.add('ativo');
+                        if (this.dia >= 4 && this.dia <= 6) larvasC.classList.add('ativo');
+                        if (this.dia >= 7 && this.dia <= 9) pupasC.classList.add('ativo');
+                        if (this.dia === 10) moscasD.classList.add('ativo');
+                    } else if (tampa === 'gaze') {
+                        if (this.dia >= 2 && this.dia <= 3) ovosG.classList.add('ativo');
+                        if (this.dia >= 4 && this.dia <= 6) larvasG.classList.add('ativo');
+                        if (this.dia >= 7) pupasG.classList.add('ativo');
+                    }
+                }
+            }
+        };
+        window.onload = function() { RediApp.reset(); };
+    </script>
+</body>
+</html>
+</template>
+
+    <template id="template-spallanzani">
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador: Spallanzani vs Needham</title>
+    <style>
+        :root { 
+            --spal-primaria: #e67e22; 
+            --spal-secundaria: #2c3e50; 
+            --bg-lab: #ecf0f1; 
+            --caldo-limpo: #f4d03f; 
+            --caldo-sujo: #7cb342; 
+            --vidro-borda: #bdc3c7; 
+        }
+        
+        * { box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: radial-gradient(circle at center bottom, #ffffff, #dce4e8); 
+            color: var(--spal-secundaria); 
+            text-align: center; 
+            margin: 0; 
+            padding: 20px; 
+            min-height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+        }
+        
+        .conteudo-principal { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 900px; position: relative; flex: 1; }
+        
+        h1 { margin-top: 0; font-size: 2.2rem; margin-bottom: 5px; color: var(--spal-secundaria); }
+        .subtitulo { color: #7f8c8d; font-size: 1.1rem; margin-bottom: 20px; font-style: italic; }
+
+        /* Painel de Controles Superior */
+        .painel-topo { background: white; padding: 15px 30px; border-radius: 15px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; width: 100%; }
+        .contador-box { font-size: 1.5rem; font-weight: bold; color: var(--spal-primaria); background: #fdf2e9; padding: 10px 20px; border-radius: 10px; min-width: 180px; text-align: center; }
+        .btn { padding: 12px 20px; font-size: 1rem; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 8px; transition: all 0.2s;}
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.15); }
+        .btn-play { background-color: #3498db; color: white; } 
+        .btn-play.ativo { background-color: #e67e22; }
+        .btn-reset { background-color: #95a5a6; color: white; }
+
+        /* Painel Didático (Legenda) */
+        .painel-didatico { background: #fff3e0; border-left: 5px solid var(--spal-primaria); padding: 15px 20px; border-radius: 8px; margin: 0 auto 30px auto; width: 100%; font-size: 1.1rem; font-weight: 500; color: #d35400; text-align: left; min-height: 55px; display: flex; align-items: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05);}
+
+        /* Bancada e Frasco Único */
+        .bancada { display: flex; justify-content: center; align-items: center; gap: 60px; padding: 40px; background: rgba(255,255,255,0.6); border-radius: 20px; box-shadow: inset 0 0 20px rgba(0,0,0,0.05); position: relative; width: 100%; flex-wrap: wrap;}
+        
+        /* Controles Laterais */
+        .painel-variaveis { background: white; border-radius: 15px; padding: 25px; border: 2px solid #bdc3c7; width: 320px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); z-index: 20;}
+        .label-controle { font-size: 1rem; font-weight: bold; color: #7f8c8d; margin-bottom: 10px; text-transform: uppercase; text-align: left;}
+        .controles-grupo { display: flex; background: #ecf0f1; border-radius: 8px; padding: 5px; margin-bottom: 25px; }
+        .btn-toggle { flex: 1; padding: 12px; border: none; background: transparent; cursor: pointer; border-radius: 6px; font-size: 1rem; font-weight: bold; color: #555; transition: 0.3s; }
+        .btn-toggle.ativo { background: var(--spal-primaria); color: white; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+
+        /* O Frasco Visual */
+        .frasco-visual { position: relative; width: 220px; height: 300px; display: flex; flex-direction: column; align-items: center; margin-top: 20px;}
+        
+        /* --- CORREÇÃO DAS VEDAÇÕES (Eliminando os espaços) --- */
+        .vedacao { position: absolute; width: 60px; z-index: 10; opacity: 0; transition: 0.3s; }
+        .vedacao.ativa { opacity: 1; }
+        
+        /* Rolha: Desce um pouco para cobrir a borda superior do SVG */
+        .vedacao.rolha { 
+            height: 45px; 
+            background: #d35400; 
+            border-radius: 5px 5px 0 0; 
+            background-image: radial-gradient(#a04000 20%, transparent 20%); 
+            background-size: 8px 8px; 
+            border: 3px solid #873600; 
+            top: -15px; /* Ajuste para encaixar perfeitamente */
+            width: 56px; /* Ligeiramente mais larga que o gargalo interno */
+            z-index: 10;
+        }
+        
+        /* Vidro Derretido: Fica no topo e esconde o "buraco" do gargalo */
+        .vedacao.vidro { 
+            height: 30px; 
+            background: linear-gradient(90deg, rgba(255,255,255,0.8) 0%, white 50%, rgba(255,255,255,0.8) 100%); 
+            border: 5px solid var(--vidro-borda); 
+            border-bottom: none; 
+            border-radius: 50% 50% 0 0; 
+            top: -15px; /* Encaixe exato no topo do SVG */
+            width: 60px; /* Mesma largura externa do gargalo (50 + 5 + 5 de borda) */
+            z-index: 10;
+        }
+
+        /* Desenho Contínuo do Vidro em SVG */
+        .vidro-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+        
+        /* O Gargalo agora sobe até o topo do contêiner SVG (Y = 0) */
+        .linha-vidro { fill: rgba(255,255,255,0.3); stroke: var(--vidro-borda); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round;}
+        .svg-liquido { transition: fill 2s ease; }
+
+        /* Fogo e Fervura */
+        .fogo-container { position: absolute; bottom: -30px; font-size: 5rem; opacity: 0; transition: 0.5s; z-index: 5; text-shadow: 0 0 15px rgba(230, 126, 34, 0.8);}
+        .fogo-container.fervendo { opacity: 1; animation: tremer-fogo 0.1s infinite alternate; }
+        @keyframes tremer-fogo { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+
+        .bolhas { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; opacity: 0; z-index: 3; }
+        .bolhas.ativas { opacity: 1; }
+        .bolha { position: absolute; background: rgba(255,255,255,0.6); border-radius: 50%; bottom: 30px; animation: subir 1s infinite ease-in; }
+        .b1 { width: 15px; height: 15px; left: 35%; animation-duration: 0.7s; } 
+        .b2 { width: 25px; height: 25px; left: 55%; animation-duration: 1s; }
+        @keyframes subir { 0% { transform: translateY(0); opacity: 0.8; } 100% { transform: translateY(-130px); opacity: 0; } }
+
+        .indicador-fervura { position: absolute; top: 50px; right: -20px; width: 15px; height: 90px; background: #ecf0f1; border: 3px solid var(--vidro-borda); border-radius: 8px; overflow: hidden; }
+        .nivel-fervura { position: absolute; bottom: 0; width: 100%; background: var(--spal-primaria); height: 0%; transition: height 1s linear; }
+
+        .rodape-assinatura { margin-top: auto; padding: 15px; font-size: 0.95rem; color: #7f8c8d;}
+    </style>
+</head>
+<body>
+
+    <div class="conteudo-principal">
+        
+        <h1>Spallanzani vs. Needham</h1>
+        <p class="subtitulo">Configure o ÚNICO frasco e descubra a combinação que refuta a Geração Espontânea.</p>
+        
+        <div class="painel-topo">
+            <div class="contador-box" id="spal-dia">Dia: 0</div>
+            <button class="btn btn-play" id="spal-btn-play" onclick="SpalApp.togglePlay()">▶️ Aquecer & Iniciar</button>
+            <button class="btn btn-reset" onclick="SpalApp.reset()">🔄 Reiniciar</button>
+        </div>
+
+        <div class="painel-didatico" id="spal-legenda">
+            <strong>Preparo:</strong> Escolha o tempo de fervura e como deseja selar o gargalo do frasco.
+        </div>
+        
+        <div class="bancada" id="spal-bancada">
+            
+            <div class="painel-variaveis">
+                <div class="label-controle">1. Tempo de Fervura</div>
+                <div class="controles-grupo" id="grupo-fervura">
+                    <button class="btn-toggle ativo" onclick="SpalApp.setVar('fervura', 'curta', this)">Fervura Curta</button>
+                    <button class="btn-toggle" onclick="SpalApp.setVar('fervura', 'longa', this)">Fervura Longa</button>
+                </div>
+                <div class="label-controle">2. Vedação do Frasco</div>
+                <div class="controles-grupo" id="grupo-vedacao" style="margin-bottom:0;">
+                    <button class="btn-toggle ativo" onclick="SpalApp.setVar('vedacao', 'aberto', this)">Aberto</button>
+                    <button class="btn-toggle" onclick="SpalApp.setVar('vedacao', 'rolha', this)">Rolha</button>
+                    <button class="btn-toggle" onclick="SpalApp.setVar('vedacao', 'vidro', this)">Vidro Lacrado</button>
+                </div>
+            </div>
+
+            <div class="frasco-visual">
+                
+                <div class="vedacao rolha" id="spal-rolha"></div>
+                <div class="vedacao vidro" id="spal-vidro"></div>
+                <div class="indicador-fervura"><div class="nivel-fervura" id="spal-termometro"></div></div>
+                
+                <svg class="vidro-svg" viewBox="0 0 220 300">
+                    <path class="linha-vidro" d="M 85 0 L 85 110 C 40 120 10 160 10 220 C 10 280 50 290 110 290 C 170 290 210 280 210 220 C 210 160 180 120 135 110 L 135 0" />
+                    
+                    <path id="spal-caldo" class="svg-liquido" d="M 18 220 C 18 265 50 282 110 282 C 170 282 202 265 202 220 Z" fill="var(--caldo-limpo)" />
+                    <path id="spal-microbios" d="M 18 220 C 18 265 50 282 110 282 C 170 282 202 265 202 220 Z" fill="url(#pattern-micro-spal)" style="opacity:0; transition: 2s; mix-blend-mode: multiply;" />
+                </svg>
+
+                <div class="bolhas" id="spal-bolhas"><div class="bolha b1"></div><div class="bolha b2"></div></div>
+                <div class="fogo-container" id="spal-fogo">🔥</div>
+            </div>
+
+            <svg width="0" height="0">
+                <defs>
+                    <pattern id="pattern-micro-spal" x="0" y="0" width="12" height="12" patternUnits="userSpaceOnUse">
+                        <circle cx="6" cy="6" r="2.5" fill="rgba(0,0,0,0.5)" />
+                    </pattern>
+                </defs>
+            </svg>
+        </div>
+
+    </div>
+
+    <div class="rodape-assinatura">Desenvolvido por <strong style="color:#3498db;">@experimentajoao</strong> | Soluções no Ensino de Ciências</div>
+
+    <script>
+        var SpalApp = {
+            dia: 0,
+            intervalo: null,
+            rodando: false,
+            fervura: 'curta',
+            vedacao: 'aberto',
+
+            // Função para capturar os cliques nos botões
+            setVar: function(tipo, valor, btn) {
+                this[tipo] = valor;
+                
+                // Remove a classe 'ativo' de todos os botões daquele grupo
+                var irmaos = btn.parentElement.children;
+                for (var i = 0; i < irmaos.length; i++) {
+                    irmaos[i].classList.remove('ativo');
+                }
+                // Adiciona 'ativo' no botão clicado
+                btn.classList.add('ativo');
+
+                // Mostra a tampa fisicamente no frasco
+                if (tipo === 'vedacao') {
+                    document.getElementById('spal-rolha').classList.remove('ativa');
+                    document.getElementById('spal-vidro').classList.remove('ativa');
+                    if (valor === 'rolha') document.getElementById('spal-rolha').classList.add('ativa');
+                    if (valor === 'vidro') document.getElementById('spal-vidro').classList.add('ativa');
+                }
+                
+                // Se o tempo já passou do Dia 0, atualiza o resultado imediatamente
+                if (this.dia > 0) this.atualizarBiologia();
+            },
+
+            avancar: function() {
+                if (this.dia < 6) {
+                    this.dia++;
+                    this.atualizarBiologia();
+                } else {
+                    this.pausar();
+                }
+            },
+
+            togglePlay: function() {
+                if (this.rodando) {
+                    this.pausar();
+                } else {
+                    if (this.dia >= 6) this.reset();
+                    this.rodando = true;
+                    document.getElementById('spal-btn-play').innerText = '⏸️ Pausar Tempo';
+                    document.getElementById('spal-btn-play').classList.add('ativo');
+                    
+                    var self = this;
+                    this.intervalo = setInterval(function() { self.avancar(); }, 2000);
+                    
+                    if (this.dia === 0) this.avancar();
+                }
+            },
+
+            pausar: function() {
+                this.rodando = false;
+                clearInterval(this.intervalo);
+                document.getElementById('spal-btn-play').innerText = '▶️ Aquecer & Iniciar';
+                document.getElementById('spal-btn-play').classList.remove('ativo');
+            },
+
+            reset: function() {
+                this.pausar();
+                this.dia = 0;
+                
+                // Força os botões para o estado inicial padrão (Curta + Aberto)
+                this.setVar('fervura', 'curta', document.querySelector('#grupo-fervura .btn-toggle:nth-child(1)'));
+                this.setVar('vedacao', 'aberto', document.querySelector('#grupo-vedacao .btn-toggle:nth-child(1)'));
+                
+                this.atualizarBiologia();
+            },
+
+            atualizarBiologia: function() {
+                var d = document.getElementById('spal-dia');
+                var leg = document.getElementById('spal-legenda');
+                var caldo = document.getElementById('spal-caldo');
+                var micro = document.getElementById('spal-microbios');
+                var fogo = document.getElementById('spal-fogo');
+                var bolhas = document.getElementById('spal-bolhas');
+                var term = document.getElementById('spal-termometro');
+
+                // 1. DIA ZERO (Preparo)
+                if (this.dia === 0) {
+                    d.innerText = "Dia: 0";
+                    leg.innerHTML = "<strong>Preparo:</strong> Escolha o tempo de fervura e a vedação, depois inicie o simulador.";
+                    fogo.classList.remove('fervendo'); bolhas.classList.remove('ativas');
+                    term.style.height = '0%';
+                    caldo.style.fill = 'var(--caldo-limpo)'; micro.style.opacity = '0';
+                    return;
+                }
+
+                // 2. DIA 1 (Fervura)
+                if (this.dia === 1) {
+                    d.innerText = "Dia: 1 (Fervendo 🔥)";
+                    fogo.classList.add('fervendo');
+                    bolhas.classList.add('ativas');
+                    
+                    // Ajusta o tamanho do fogo e do termômetro
+                    if (this.fervura === 'curta') {
+                        fogo.style.transform = 'scale(0.8)';
+                        term.style.height = '40%';
+                        leg.innerHTML = "<strong>Dia 1:</strong> Fervura Curta. O caldo esquentou, mas não o suficiente para matar as formas de vida mais resistentes.";
+                    } else {
+                        fogo.style.transform = 'scale(1.4)';
+                        term.style.height = '100%';
+                        leg.innerHTML = "<strong>Dia 1:</strong> Fervura Longa! A alta temperatura destruiu absolutamente todos os microrganismos do líquido.";
+                    }
+                    caldo.style.fill = 'var(--caldo-limpo)'; micro.style.opacity = '0';
+                    return;
+                }
+
+                // 3. DIAS 2 a 6 (Resultados)
+                fogo.classList.remove('fervendo'); bolhas.classList.remove('ativas');
+                term.style.height = '0%'; // Esfria
+                d.innerText = "Dia: " + this.dia;
+
+                // -----------------------------------------------------
+                // A LÓGICA DE FERRO: SE É VIDRO E LONGA, NUNCA ESTRAGA!
+                // -----------------------------------------------------
+                if (this.vedacao === 'vidro' && this.fervura === 'longa') {
+                    
+                    caldo.style.fill = 'var(--caldo-limpo)'; // Fica Amarelo Ouro
+                    micro.style.opacity = '0';
+                    leg.innerHTML = "<strong>Dias " + this.dia + ":</strong> O caldo continua perfeitamente límpido! A fervura longa matou tudo e o vidro lacrado bloqueia a entrada de poeira do ar.";
+                    if (this.dia === 6) leg.innerHTML = "<strong>Final:</strong> Sucesso! Spallanzani provou que a vida não surge do nada se o líquido estiver perfeitamente estéril e vedado.";
+                
+                } 
+                else if (this.vedacao === 'aberto') {
+                    
+                    // Frasco Aberto: Estraga muito rápido (O ar cai direto)
+                    if (this.dia >= 2) caldo.style.fill = '#d4e157';
+                    if (this.dia >= 3) caldo.style.fill = '#aed581';
+                    if (this.dia >= 4) { caldo.style.fill = 'var(--caldo-sujo)'; micro.style.opacity = '0.5'; }
+                    if (this.dia >= 5) micro.style.opacity = '1';
+                    
+                    leg.innerHTML = "<strong>Dias " + this.dia + ":</strong> Frasco aberto! Microrganismos caem livremente do ar e apodrecem o caldo rapidamente.";
+                    if (this.dia === 6) leg.innerHTML = "<strong>Final:</strong> O caldo apodreceu por causa da contaminação do ar, e não por geração espontânea.";
+                
+                } 
+                else {
+                    
+                    // Rolha OU Fervura Curta: Estraga devagar
+                    if (this.dia === 3) caldo.style.fill = '#d4e157';
+                    if (this.dia >= 4) caldo.style.fill = '#aed581';
+                    if (this.dia >= 5) { caldo.style.fill = 'var(--caldo-sujo)'; micro.style.opacity = '0.5'; }
+                    if (this.dia === 6) micro.style.opacity = '1';
+                    
+                    if (this.vedacao === 'rolha') {
+                        leg.innerHTML = "<strong>Dias " + this.dia + ":</strong> A cortiça da rolha é porosa! O ar contaminado consegue entrar lentamente e estraga o caldo (O erro de Needham).";
+                    } else {
+                        leg.innerHTML = "<strong>Dias " + this.dia + ":</strong> O vidro está lacrado, mas a fervura foi muito curta! Os esporos que sobreviveram voltam a se reproduzir lentamente.";
+                    }
+                }
+            }
+        };
+
+        // Inicia o simulador no estado zero
+        window.onload = function() {
+            SpalApp.reset();
+        };
+    </script>
+</body>
+</html>
+
+</template>
+
+
+    <template id="template-pasteur">
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador: Experimento de Pasteur</title>
+    <style>
+        /* ========================================================= */
+        /* CSS: EXPERIMENTO DE PASTEUR (PADRÃO PREMIUM)              */
+        /* ========================================================= */
+        :root { 
+            --past-primaria: #2980b9; 
+            --past-secundaria: #2c3e50; 
+            --destaque: #e74c3c; 
+            --sucesso: #27ae60; 
+            --caldo-limpo: #f4d03f; 
+            --caldo-sujo: #7cb342; 
+            --vidro-borda: #bdc3c7; 
+        }
+        
+        * { box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: radial-gradient(circle at center bottom, #ffffff, #dce4e8); 
+            color: var(--past-secundaria); 
+            text-align: center; 
+            margin: 0; 
+            padding: 20px; 
+            min-height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            overflow: hidden; /* Evita rolagem na página inteira */
+        }
+
+        .conteudo-principal { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 1100px; position: relative; flex: 1; }
+        
+        h1 { margin-top: 0; font-size: 2.2rem; margin-bottom: 5px; color: var(--past-secundaria); }
+        .subtitulo { color: #7f8c8d; font-size: 1.1rem; margin-bottom: 20px; font-style: italic; }
+
+        /* Painel Didático (Legenda) */
+        .painel-didatico { background: #eaf2f8; border-left: 5px solid var(--past-primaria); padding: 15px 20px; border-radius: 8px; margin: 0 auto 30px auto; width: 100%; font-size: 1.1rem; font-weight: 500; color: #1f618d; text-align: left; min-height: 55px; display: flex; align-items: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05);}
+
+        /* Layout Dividido (Visual e Controles FIXOS COM ROLAGEM) */
+        .split-layout { 
+            display: flex; 
+            width: 100%; 
+            height: 65vh; /* Altura fixa para permitir a rolagem interna */
+            min-height: 480px;
+            background: rgba(255,255,255,0.7); 
+            border-radius: 20px; 
+            box-shadow: 0 15px 30px rgba(0,0,0,0.05); 
+            overflow: hidden; 
+            border: 1px solid white;
+        }
+        .split-visual { 
+            flex: 1.4; 
+            position: relative; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            background: radial-gradient(circle at center, #ffffff, #ecf0f1); 
+            border-right: 2px solid #ecf0f1; 
+            padding-top: 80px;
+        }
+        .split-painel { 
+            flex: 1; 
+            padding: 30px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+            background: #fafbfc; 
+            min-width: 320px;
+            overflow-y: auto; /* Garante a rolagem dos botões à direita */
+        }
+
+        /* Cartões de Passo */
+        .passo-card { background: white; border: 2px solid #ecf0f1; border-radius: 12px; padding: 15px 20px; opacity: 0.5; transition: all 0.3s ease; position: relative; text-align: left; flex-shrink: 0;}
+        .passo-card.ativo { opacity: 1; border-color: var(--past-primaria); box-shadow: 0 8px 15px rgba(41, 128, 185, 0.1); transform: scale(1.02); z-index: 10; }
+        .passo-card.concluido { opacity: 0.8; border-color: var(--sucesso); }
+        
+        .passo-numero { position: absolute; top: -12px; left: -12px; background: var(--past-secundaria); color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.1rem; z-index: 5; box-shadow: 0 4px 6px rgba(0,0,0,0.1);}
+        .passo-card.ativo .passo-numero { background: var(--past-primaria); } 
+        .passo-card.concluido .passo-numero { background: var(--sucesso); content: "✓"; }
+        
+        .passo-card h3 { margin: 0 0 5px 0; font-size: 1.2rem; color: var(--past-secundaria);} 
+        .passo-card p { margin: 0 0 12px 0; color: #7f8c8d; font-size: 0.95rem; line-height: 1.4;}
+        
+        /* Botões */
+        .btn-acao { width: 100%; padding: 12px; font-size: 1.1rem; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; background: var(--past-primaria); color: white; transition: 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .btn-acao:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.15); }
+        .btn-acao:disabled { background: #bdc3c7; cursor: not-allowed; box-shadow: none; transform: none;} 
+        .btn-perigo { background: var(--destaque); }
+
+        /* ========================================================= */
+        /* CONSTRUÇÃO DO FRASCO E ANIMAÇÕES                          */
+        /* ========================================================= */
+        .frasco-box { position: relative; width: 220px; height: 220px; margin-top: 50px; }
+        
+        /* Balão (Corpo) */
+        .balao { position: absolute; bottom: 0; left: 10px; width: 200px; height: 200px; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.3) 100%); border: 6px solid var(--vidro-borda); border-radius: 50%; overflow: hidden; z-index: 2; box-shadow: inset -10px -10px 20px rgba(0,0,0,0.1);}
+        
+        /* Caldo */
+        .caldo { position: absolute; bottom: 0; left: 0; width: 100%; height: 50%; background-color: var(--caldo-limpo); transition: background-color 2s ease; z-index: 1; }
+        .caldo::before { content: ''; position: absolute; top: -5px; left: -10%; width: 120%; height: 15px; background-color: inherit; border-radius: 50%; opacity: 0.8; }
+        
+        /* Micróbios (Pattern SVG) */
+        .microbios-caldo { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='6' cy='6' r='2.5' fill='rgba(0,0,0,0.5)'/%3E%3C/svg%3E"); opacity: 0; transition: opacity 3s; mix-blend-mode: multiply; }
+
+        /* Gargalo de Cisne (SVG perfeitamente alinhado) */
+        .gargalo-svg { position: absolute; top: -145px; left: 90px; width: 260px; height: 180px; z-index: 5; pointer-events: none; margin-bottom: -5px; }
+        .linha-vidro { fill: none; stroke: var(--vidro-borda); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+        .linha-luz { fill: none; stroke: rgba(255,255,255,0.7); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+        #gargalo-quebrado { display: none; }
+
+        /* Fogo */
+        .bico-bunsen { position: absolute; bottom: -50px; left: 90px; width: 40px; height: 50px; background: #7f8c8d; border-radius: 5px; }
+        .fogo { position: absolute; bottom: -10px; left: 75px; font-size: 5rem; opacity: 0; transition: 0.3s; text-shadow: 0 0 15px rgba(230, 126, 34, 0.8);} 
+        .fogo.ativo { opacity: 1; animation: tremer 0.1s infinite alternate; }
+        
+        /* Bolhas */
+        .bolhas { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; opacity: 0; z-index: 3;} 
+        .bolhas.ativo { opacity: 1; }
+        .bolha { position: absolute; background: rgba(255,255,255,0.6); border-radius: 50%; bottom: 0; animation: subir 1s infinite ease-in; } 
+        .b1 { width: 20px; height: 20px; left: 35%; animation-duration: 0.8s;}
+        .b2 { width: 30px; height: 30px; left: 55%; animation-duration: 1.1s;}
+
+        /* --- VAPOR REALISTA (Faz a curva!) --- */
+        .vapor-container {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none;
+        }
+        .particula-vapor {
+            position: absolute; width: 25px; height: 25px;
+            background: rgba(255, 255, 255, 0.9); border-radius: 50%;
+            filter: blur(5px); opacity: 0;
+        }
+        .vapor-container.ativo .particula-vapor {
+            animation: vapor-curvo 2.5s infinite linear;
+        }
+        
+        /* Lupa de Poeira */
+        .lupa-poeira { position: absolute; top: -10px; left: 200px; width: 120px; height: 120px; background: white; border: 5px solid var(--past-secundaria); border-radius: 50%; z-index: 20; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(0.5); transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 10px 20px rgba(0,0,0,0.2);}
+        .lupa-poeira.ativo { opacity: 1; transform: scale(1); }
+        .lupa-poeira::after { content: ''; position: absolute; bottom: -20px; right: -20px; width: 35px; height: 8px; background: var(--past-secundaria); transform: rotate(45deg); border-radius: 4px; }
+        
+        .gota-lupa { width: 90px; height: 40px; background: rgba(52, 152, 219, 0.15); border-bottom: 4px solid var(--vidro-borda); border-radius: 0 0 45px 45px; position: relative; overflow: hidden; }
+        .poeira-animada { position: absolute; top: -20px; font-size: 1.2rem; animation: cair-poeira 3s infinite; } 
+
+        /* Poeira Mortal caindo no caldo */
+        .poeira-mortal { position: absolute; top: -60px; left: 100px; font-size: 2.5rem; opacity: 0; z-index: 10; } 
+        .poeira-mortal.ativo { animation: cair-direto 1.5s forwards; opacity: 1; }
+
+        .rodape-assinatura { margin-top: 15px; padding: 15px; font-size: 0.95rem; color: #7f8c8d; }
+
+        /* Animações */
+        @keyframes tremer { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } } 
+        @keyframes subir { 100% { transform: translateY(-100px) scale(1.5); opacity: 0; } } 
+        
+        /* A Mágica do Vapor Fazendo a Curva S */
+        @keyframes vapor-curvo { 
+            0%   { top: 50px; left: 110px; opacity: 0; transform: scale(0.5); } 
+            15%  { top: -80px; left: 110px; opacity: 0.8; transform: scale(1); } /* Sobe reto */
+            30%  { top: -140px; left: 120px; opacity: 0.8; transform: scale(1.1); } /* Curva topo */
+            60%  { top: -60px; left: 200px; opacity: 0.8; transform: scale(1.1); } /* Desce vale do U */
+            85%  { top: -90px; left: 260px; opacity: 0.5; transform: scale(1.5); } /* Sobe ponta */
+            100% { top: -120px; left: 280px; opacity: 0; transform: scale(2); } /* Foge */
+        } 
+        
+        @keyframes cair-poeira { 80% { transform: translateY(30px); opacity: 1; } 100% { transform: translateY(30px); opacity: 1;} } 
+        @keyframes cair-direto { 100% { transform: translateY(180px); opacity: 0; } }
+
+        /* --- RESPONSIVIDADE --- */
+        @media (max-width: 900px) {
+            .frasco-box { transform: scale(0.75); margin-top: 20px;}
+            .split-painel { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="conteudo-principal">
+        
+        <h1>Experimento de Louis Pasteur</h1>
+        <p class="subtitulo">A Queda Definitiva da Teoria da Geração Espontânea.</p>
+
+        <div class="painel-didatico" id="past-legenda">
+            <strong>Preparo:</strong> O caldo nutritivo fresco é colocado no frasco e o vidro é moldado ao fogo em formato de "Pescoço de Cisne".
+        </div>
+
+        <div class="split-layout">
+            
+            <div class="split-visual">
+                <div class="frasco-box">
+                    
+                    <svg class="gargalo-svg" viewBox="0 0 260 180" id="svg-gargalo">
+                        <g id="gargalo-inteiro">
+                            <path class="linha-vidro" d="M 20 180 L 20 100 C 20 30, 80 10, 100 70 C 115 120, 150 150, 170 100 C 190 50, 220 30, 240 70" />
+                            <path class="linha-luz" d="M 20 180 L 20 100 C 20 30, 80 10, 100 70 C 115 120, 150 150, 170 100 C 190 50, 220 30, 240 70" />
+                        </g>
+                        <g id="gargalo-quebrado">
+                            <path class="linha-vidro" d="M 20 180 L 20 100 L 10 90 L 30 85 L 15 75 L 35 70" />
+                            <path class="linha-luz" d="M 20 180 L 20 100 L 10 90 L 30 85 L 15 75 L 35 70" />
+                        </g>
+                    </svg>
+
+                    <div class="lupa-poeira" id="lupa">
+                        <div class="gota-lupa">
+                            <div class="poeira-animada" style="left:10px;">🦠</div>
+                            <div class="poeira-animada" style="left:40px; animation-delay:1s;">🌑</div>
+                            <div class="poeira-animada" style="left:65px; animation-delay:0.5s; font-size:0.9rem;">🦠</div>
+                        </div>
+                    </div>
+
+                    <div class="vapor-container" id="vapor">
+                        <div class="particula-vapor" style="animation-delay: 0s;"></div>
+                        <div class="particula-vapor" style="animation-delay: 0.6s;"></div>
+                        <div class="particula-vapor" style="animation-delay: 1.2s;"></div>
+                        <div class="particula-vapor" style="animation-delay: 1.8s;"></div>
+                    </div>
+
+                    <div class="poeira-mortal" id="poeira-mortal">🦠🌑</div>
+
+                    <div class="balao">
+                        <div class="caldo" id="caldo-p">
+                            <div class="microbios-caldo" id="microbios-p"></div>
+                        </div>
+                        <div class="bolhas" id="bolhas">
+                            <div class="bolha b1"></div>
+                            <div class="bolha b2"></div>
+                        </div>
+                    </div>
+
+                    <div class="bico-bunsen"></div>
+                    <div class="fogo" id="fogo-p">🔥</div>
+                </div>
+            </div>
+
+            <div class="split-painel">
+                
+                <div class="passo-card ativo" id="card-1-p">
+                    <div class="passo-numero">1</div>
+                    <h3>Esterilização</h3>
+                    <p>Ferva o caldo. O vapor expulsará o ar sujo e esterilizará o líquido e o vidro.</p>
+                    <button class="btn-acao" id="btn-1-p" onclick="PasteurApp.passo1()">Ferver Caldo 🔥</button>
+                </div>
+
+                <div class="passo-card" id="card-2-p">
+                    <div class="passo-numero">2</div>
+                    <h3>A Armadilha do S</h3>
+                    <p>Observe: O ar pode entrar, mas a poeira e os micróbios ficam presos na curva úmida.</p>
+                    <button class="btn-acao" id="btn-2-p" onclick="PasteurApp.passo2()" disabled>Aguardar Tempo ⏳</button>
+                </div>
+
+                <div class="passo-card" id="card-3-p">
+                    <div class="passo-numero">3</div>
+                    <h3>O Clímax (Manipulação)</h3>
+                    <p>Quebre o gargalo para provar que a fervura não destruiu o "princípio vital" do caldo.</p>
+                    <button class="btn-acao btn-perigo" id="btn-3-p" onclick="PasteurApp.passo3()" disabled>Quebrar Gargalo 💥</button>
+                </div>
+
+                <div class="passo-card" id="card-4-p">
+                    <div class="passo-numero">4</div>
+                    <h3>Resultado Final</h3>
+                    <p>Sem a armadilha de vidro, o caldo entra em contato com o ar poeirento.</p>
+                    <button class="btn-acao" id="btn-4-p" onclick="PasteurApp.passo4()" disabled>Avançar Tempo ⏳</button>
+                </div>
+
+                <button style="margin-top: auto; background: transparent; border: 2px solid #bdc3c7; color: #7f8c8d; flex-shrink: 0;" class="btn-acao" onclick="PasteurApp.reset()">🔄 Recomeçar</button>
+            
+            </div>
+        </div>
+
+        <div class="rodape-assinatura">Desenvolvido por <strong style="color:#3498db;">@experimentajoao</strong> | Soluções no Ensino de Ciências</div>
+    </div>
+
+    <script>
+        var PasteurApp = {
+            
+            ativarCard: function(idx) {
+                var cards = [document.getElementById('card-1-p'), document.getElementById('card-2-p'), document.getElementById('card-3-p'), document.getElementById('card-4-p')];
+                var btns = [document.getElementById('btn-1-p'), document.getElementById('btn-2-p'), document.getElementById('btn-3-p'), document.getElementById('btn-4-p')];
+                
+                for(var i=0; i<4; i++) {
+                    if (i < idx) { 
+                        cards[i].className = 'passo-card concluido'; 
+                        btns[i].disabled = true; 
+                    }
+                    else if (i === idx) { 
+                        cards[i].className = 'passo-card ativo'; 
+                        btns[i].disabled = false; 
+                    }
+                    else { 
+                        cards[i].className = 'passo-card'; 
+                        btns[i].disabled = true; 
+                    }
+                }
+                if(idx < 4) {
+                    cards[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            },
+
+            passo1: function() {
+                var btn = document.getElementById('btn-1-p');
+                btn.innerText = "Fervendo...";
+                btn.disabled = true;
+                
+                document.getElementById('past-legenda').innerHTML = "<strong>Passo 1:</strong> A fervura intensa destrói qualquer microrganismo presente no caldo. O vapor forte sai pelo tubo empurrando o ar não-estéril para fora.";
+                
+                document.getElementById('fogo-p').classList.add('ativo');
+                document.getElementById('bolhas').classList.add('ativo');
+                
+                setTimeout(function() { 
+                    document.getElementById('vapor').classList.add('ativo'); 
+                }, 500);
+
+                var self = this;
+                setTimeout(function() {
+                    document.getElementById('fogo-p').classList.remove('ativo');
+                    document.getElementById('bolhas').classList.remove('ativo');
+                    document.getElementById('vapor').classList.remove('ativo');
+                    btn.innerText = "Esterilizado ✓";
+                    self.ativarCard(1);
+                    document.getElementById('past-legenda').innerHTML = "<strong>Passo 2:</strong> O caldo esfriou. Avance para ver o que acontece com a poeira do ar ao longo dos meses.";
+                }, 4000);
+            },
+
+            passo2: function() {
+                var btn = document.getElementById('btn-2-p');
+                btn.innerText = "Observando...";
+                btn.disabled = true;
+                
+                document.getElementById('past-legenda').innerHTML = "<strong>A Armadilha:</strong> O ar oxigenado entra no frasco, mas as gotículas de água na curva do S funcionam como um filtro pegajoso. A poeira e os micróbios ficam presos ali. O caldo continua limpo!";
+                
+                document.getElementById('lupa').classList.add('ativo');
+
+                var self = this;
+                setTimeout(function() {
+                    btn.innerText = "Caldo Intacto ✓";
+                    self.ativarCard(2);
+                    document.getElementById('past-legenda').innerHTML = "<strong>Passo 3:</strong> Os defensores da Geração Espontânea diziam que a fervura destruía o 'Princípio Vital' do caldo. Vamos refutá-los quebrando o gargalo.";
+                }, 4000);
+            },
+
+            passo3: function() {
+                var btn = document.getElementById('btn-3-p');
+                btn.disabled = true;
+                
+                document.getElementById('lupa').classList.remove('ativo');
+                document.getElementById('gargalo-inteiro').style.display = 'none';
+                document.getElementById('gargalo-quebrado').style.display = 'block';
+
+                var self = this;
+                setTimeout(function() {
+                    self.ativarCard(3);
+                    document.getElementById('past-legenda').innerHTML = "<strong>Gargalo Quebrado:</strong> Agora o frasco é um recipiente comum, totalmente exposto à poeira que cai por gravidade.";
+                }, 1000);
+            },
+
+            passo4: function() {
+                var btn = document.getElementById('btn-4-p');
+                btn.innerText = "Contaminando...";
+                btn.disabled = true;
+                
+                document.getElementById('poeira-mortal').classList.add('ativo');
+                
+                setTimeout(function() {
+                    document.getElementById('caldo-p').style.backgroundColor = 'var(--caldo-sujo)';
+                    document.getElementById('microbios-p').style.opacity = '1';
+                    btn.innerText = "Biogênese Comprovada ✓";
+                    document.getElementById('card-4-p').classList.add('concluido');
+                    
+                    document.getElementById('past-legenda').innerHTML = "<strong>Conclusão:</strong> O caldo apodreceu rapidamente. Pasteur provou que o líquido tinha total capacidade de abrigar vida, mas a vida SÓ SURGE se micróbios do ar caírem lá dentro. Fim da Geração Espontânea!";
+                }, 1500);
+            },
+
+            reset: function() {
+                document.getElementById('fogo-p').classList.remove('ativo');
+                document.getElementById('bolhas').classList.remove('ativo');
+                document.getElementById('vapor').classList.remove('ativo');
+                document.getElementById('lupa').classList.remove('ativo');
+                document.getElementById('gargalo-inteiro').style.display = 'block';
+                document.getElementById('gargalo-quebrado').style.display = 'none';
+                document.getElementById('poeira-mortal').classList.remove('ativo');
+                
+                document.getElementById('caldo-p').style.backgroundColor = 'var(--caldo-limpo)';
+                document.getElementById('microbios-p').style.opacity = '0';
+                
+                document.getElementById('btn-1-p').innerText = "Ferver Caldo 🔥";
+                document.getElementById('btn-2-p').innerText = "Aguardar Tempo ⏳";
+                document.getElementById('btn-3-p').innerText = "Quebrar Gargalo 💥";
+                document.getElementById('btn-4-p').innerText = "Avançar Tempo ⏳";
+                
+                document.getElementById('past-legenda').innerHTML = "<strong>Preparo:</strong> O caldo nutritivo fresco é colocado no frasco e o vidro é moldado ao fogo em formato de 'Pescoço de Cisne'.";
+                
+                document.querySelector('.split-painel').scrollTo({ top: 0, behavior: 'smooth' });
+                this.ativarCard(0);
+            }
+        };
+
+        // Inicializa
+        window.onload = function() {
+            PasteurApp.reset();
+        };
+    </script>
+</body>
+</html>
+
+
+</template>
+
+
+    <template id="template-miller">
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador: Experimento de Miller-Urey</title>
+    <style>
+        :root {
+            --primaria: #8e44ad;
+            --secundaria: #2c3e50;
+            --destaque: #f39c12;
+            --sucesso: #27ae60;
+            --agua-limpa: #3498db;
+            --sopa-primordial: #a04000;
+            --vidro: #bdc3c7;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f7;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--secundaria);
+            height: 100vh;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        h1 { margin-top: 0; font-size: 2.2rem; margin-bottom: 5px; }
+        .subtitulo { font-size: 1.2rem; color: #7f8c8d; margin-bottom: 15px; }
+
+        /* --- LAYOUT PRINCIPAL --- */
+        .container-app {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            height: 78vh;
+            min-height: 500px;
+        }
+
+        .area-visual {
+            flex: 1.4;
+            background: radial-gradient(circle at center, #ffffff, #e0e6ed);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-right: 2px solid #ecf0f1;
+        }
+
+        .area-controles {
+            flex: 1;
+            padding: 20px 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: #fafbfc;
+            overflow-y: auto; /* Mantém a rolagem dos botões à direita */
+        }
+
+        /* --- CARDS DE PASSOS --- */
+        .passo-card {
+            background: white; border: 2px solid #ecf0f1; border-radius: 12px;
+            padding: 15px 20px; opacity: 0.5; transition: all 0.3s ease;
+            position: relative; flex-shrink: 0;
+        }
+        .passo-card.ativo {
+            opacity: 1; border-color: var(--primaria);
+            box-shadow: 0 8px 15px rgba(142, 68, 173, 0.1);
+            transform: scale(1.02); z-index: 10;
+        }
+        .passo-card.concluido { opacity: 0.8; border-color: var(--sucesso); }
+        
+        .passo-numero {
+            position: absolute; top: -15px; left: -15px;
+            background: var(--secundaria); color: white;
+            width: 35px; height: 35px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 1.2rem; z-index: 5;
+        }
+        .passo-card.ativo .passo-numero { background: var(--primaria); }
+        .passo-card.concluido .passo-numero { background: var(--sucesso); content: "✓"; }
+
+        .passo-card h3 { margin: 0 0 8px 0; font-size: 1.3rem; }
+        .passo-card p { margin: 0 0 12px 0; color: #555; font-size: 1rem; line-height: 1.4;}
+        
+        .btn-acao {
+            width: 100%; padding: 12px; font-size: 1.1rem; font-weight: bold;
+            border: none; border-radius: 8px; cursor: pointer;
+            background: var(--primaria); color: white; transition: background 0.2s;
+        }
+        .btn-acao:hover { background: #732d91; }
+        .btn-acao:disabled { background: #bdc3c7; cursor: not-allowed; }
+
+        /* --- APARATO MILLER-UREY (SVG) --- */
+        .aparato-box { position: relative; width: 450px; height: 450px; margin-top: 20px;}
+        
+        .vidraria-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+        .linha-vidro { fill: none; stroke: var(--vidro); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+        .linha-luz { fill: none; stroke: rgba(255,255,255,0.7); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+        .eletrodo { stroke: #34495e; stroke-width: 6; stroke-linecap: round; }
+
+        /* Líquidos */
+        .liquido-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+        #agua-oceano { fill: var(--agua-limpa); transition: fill 2s; }
+        #agua-sifao { fill: var(--agua-limpa); transition: fill 4s ease-in-out; }
+
+        /* Bico de Bunsen e Fogo */
+        .bico-bunsen {
+            position: absolute; bottom: 15px; left: 60px;
+            width: 30px; height: 40px; background: #7f8c8d; border-radius: 5px;
+        }
+        .fogo {
+            position: absolute; bottom: 50px; left: 52px; font-size: 3rem;
+            opacity: 0; transition: opacity 0.3s; text-shadow: 0 -10px 20px rgba(230, 126, 34, 0.8); z-index: 10;
+        }
+        .fogo.ativo { opacity: 1; animation: tremer 0.1s infinite alternate; }
+
+        /* --- VAPOR MELHORADO --- */
+        .vapor-container {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none;
+        }
+        .particula-vapor {
+            position: absolute; width: 25px; height: 25px;
+            background: rgba(255, 255, 255, 0.9); border-radius: 50%;
+            filter: blur(5px); opacity: 0;
+        }
+        .vapor-container.ativo .particula-vapor {
+            animation: vapor-sobe-fluido 2.5s infinite linear;
+        }
+
+        /* --- GASES E H2O DINÂMICO --- */
+        .gases-info {
+            position: absolute; top: 90px; right: 50px;
+            text-align: center; font-weight: bold; font-size: 1.1rem;
+            color: #2c3e50; opacity: 0; transition: opacity 1s; z-index: 10;
+            background: rgba(255,255,255,0.7); padding: 8px; border-radius: 10px;
+        }
+        .gases-info.ativo { opacity: 1; }
+        
+        #gas-h2o {
+            opacity: 0; max-height: 0; overflow: hidden;
+            color: #2980b9; transition: all 1s ease-in-out;
+        }
+        #gas-h2o.ativo {
+            opacity: 1; max-height: 30px; margin-top: 5px;
+        }
+
+        /* Efeitos elétricos e outros */
+        .faíscas {
+            position: absolute; top: 130px; right: 80px; width: 80px; height: 80px;
+            opacity: 0; z-index: 8; background: radial-gradient(circle, rgba(241,196,15,0.8) 0%, transparent 60%);
+        }
+        .faíscas.ativo { animation: relampago 0.5s infinite; opacity: 1;}
+        .raio-svg { fill: none; stroke: #f1c40f; stroke-width: 4; stroke-dasharray: 10, 5; }
+
+        .condensador-box {
+            position: absolute; top: 220px; right: 105px; width: 50px; height: 70px;
+            background: rgba(52, 152, 219, 0.3); border: 2px solid #3498db; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 1s; z-index: 6;
+        }
+        .condensador-box.ativo { opacity: 1; }
+        .condensador-box span { font-size: 0.7rem; font-weight: bold; color: #2980b9; transform: rotate(-90deg); white-space: nowrap;}
+
+        .gotas { position: absolute; top: 290px; right: 120px; font-size: 1rem; opacity: 0; z-index: 10;}
+        .gotas.ativo { animation: chover 1.5s infinite linear; opacity: 1;}
+
+        .etiqueta-resultado {
+            position: absolute; bottom: 0px; right: 140px; background: var(--sopa-primordial); color: white;
+            padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.9rem;
+            opacity: 0; transition: opacity 1s; z-index: 10;
+        }
+        .etiqueta-resultado.ativo { opacity: 1; transform: translateY(-10px); transition: all 1s;}
+
+        .rodape-assinatura {
+            margin-top: auto; padding-top: 15px; font-size: 0.95rem; color: #7f8c8d; text-align: center; width: 100%;
+        }
+        .rodape-assinatura strong { color: var(--primaria); font-weight: 700; }
+
+        /* Animações */
+        @keyframes tremer { from { transform: rotate(-2deg) scale(0.9); } to { transform: rotate(2deg) scale(1.1); } }
+        
+        /* Nova animação do vapor percorrendo o tubo */
+        @keyframes vapor-sobe-fluido {
+            0% { top: 310px; left: 62px; opacity: 0; transform: scale(0.5); }
+            10% { opacity: 0.9; transform: scale(1.2); }
+            45% { top: 70px; left: 62px; } /* Sobe pelo cano esquerdo */
+            55% { top: 50px; left: 100px; } /* Faz a curva no topo */
+            80% { top: 50px; left: 240px; opacity: 0.7; } /* Cano horizontal */
+            100% { top: 120px; left: 280px; opacity: 0; transform: scale(2); } /* Chega na câmara de faíscas */
+        }
+        
+        @keyframes relampago { 0% { opacity: 0; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2) rotate(15deg); } 100% { opacity: 0; transform: scale(1); } }
+        @keyframes chover { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(60px); opacity: 0; } }
+
+        /* Responsividade */
+        @media (max-width: 900px) {
+            .aparato-box { transform: scale(0.7); }
+            .area-controles { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Experimento de Miller-Urey</h1>
+    <p class="subtitulo">A Evolução Química e a "Sopa Primordial"</p>
+
+    <div class="container-app">
+        
+        <div class="area-visual">
+            
+            <div class="aparato-box">
+                <svg class="liquido-svg" viewBox="0 0 450 450">
+                    <path id="agua-oceano" d="M 27 350 A 48 48 0 0 0 123 350 Z" />
+                    <path id="agua-sifao" d="M 333 390 L 333 410 C 333 430, 273 430, 273 410 L 273 390 Z" />
+                </svg>
+
+                <svg class="vidraria-svg" viewBox="0 0 450 450">
+                    <circle cx="75" cy="350" r="50" class="linha-vidro" />
+                    <circle cx="75" cy="350" r="50" class="linha-luz" />
+
+                    <circle cx="300" cy="150" r="80" class="linha-vidro" />
+                    <circle cx="300" cy="150" r="80" class="linha-luz" />
+
+                    <path d="M 75 300 L 75 80 C 75 60, 95 60, 115 60 L 250 60 C 270 60, 280 75, 280 90" class="linha-vidro" />
+                    <path d="M 75 300 L 75 80 C 75 60, 95 60, 115 60 L 250 60 C 270 60, 280 75, 280 90" class="linha-luz" />
+
+                    <path d="M 320 20 L 320 100" class="eletrodo" />
+                    <path d="M 380 90 L 340 130" class="eletrodo" />
+
+                    <path d="M 300 230 L 300 250 C 300 270, 330 270, 330 290 L 330 400 C 330 440, 270 440, 270 400 L 270 370 C 270 350, 250 350, 230 350 L 125 350" class="linha-vidro" />
+                    <path d="M 300 230 L 300 250 C 300 270, 330 270, 330 290 L 330 400 C 330 440, 270 440, 270 400 L 270 370 C 270 350, 250 350, 230 350 L 125 350" class="linha-luz" />
+                    
+                    <path d="M 300 425 L 300 445" class="linha-vidro" style="stroke-width: 8;" />
+                </svg>
+
+                <div class="bico-bunsen"></div>
+                <div class="fogo" id="fogo">🔥</div>
+                
+                <div class="vapor-container" id="vapor">
+                    <div class="particula-vapor" style="animation-delay: 0s;"></div>
+                    <div class="particula-vapor" style="animation-delay: 0.6s;"></div>
+                    <div class="particula-vapor" style="animation-delay: 1.2s;"></div>
+                    <div class="particula-vapor" style="animation-delay: 1.8s;"></div>
+                </div>
+                
+                <div class="gases-info" id="gases">
+                    CH₄<br>NH₃<br>H₂
+                    <div id="gas-h2o">H₂O</div>
+                </div>
+                
+                <div class="faíscas" id="faiscas">
+                    <svg viewBox="0 0 80 80"><path d="M 40 10 L 20 40 L 40 40 L 30 70 L 60 35 L 40 35 Z" class="raio-svg"/></svg>
+                </div>
+                
+                <div class="condensador-box" id="condensador"><span>Resfriador</span></div>
+                <div class="gotas" id="gotas">💧</div>
+
+                <div class="etiqueta-resultado" id="resultado">Sopa Orgânica (Aminoácidos)</div>
+
+            </div>
+
+        </div>
+
+        <div class="area-controles">
+            
+            <div class="passo-card ativo" id="card-1">
+                <div class="passo-numero">1</div>
+                <h3>Atmosfera Primitiva</h3>
+                <p>Inserir gases que simulavam a atmosfera da Terra primitiva: Metano, Amônia e Hidrogênio.</p>
+                <button class="btn-acao" id="btn-1" onclick="executarPasso1()">Inserir Gases ☁️</button>
+            </div>
+
+            <div class="passo-card" id="card-2">
+                <div class="passo-numero">2</div>
+                <h3>Oceano e Evaporação</h3>
+                <p>Aquecer a água para simular os oceanos primitivos. O vapor d'água sobe e se mistura aos gases.</p>
+                <button class="btn-acao" id="btn-2" onclick="executarPasso2()" disabled>Ligar Aquecedor 🔥</button>
+            </div>
+
+            <div class="passo-card" id="card-3">
+                <div class="passo-numero">3</div>
+                <h3>Tempestades (Energia)</h3>
+                <p>Descargas elétricas simulam raios, fornecendo energia para as reações. O condensador resfria o vapor, simulando a chuva.</p>
+                <button class="btn-acao" id="btn-3" onclick="executarPasso3()" disabled>Ligar Eletrodos ⚡</button>
+            </div>
+
+            <div class="passo-card" id="card-4">
+                <div class="passo-numero">4</div>
+                <h3>A Sopa Primordial</h3>
+                <p>A "chuva" acumula-se no sifão. Após uma semana, a água clara torna-se escura, rica em matéria orgânica.</p>
+                <button class="btn-acao" id="btn-4" onclick="executarPasso4()" disabled>Avançar 1 Semana ⏳</button>
+            </div>
+
+            <button style="margin-top: auto; background: transparent; border: 2px solid #bdc3c7; color: #7f8c8d; flex-shrink: 0;" class="btn-acao" onclick="reiniciar()">🔄 Recomeçar Simulador</button>
+
+        </div>
+
+    </div>
+
+    <div class="rodape-assinatura">
+        <strong>@experimentajoao</strong> | Soluções no Ensino de Ciências
+    </div>
+
+    <script>
+        // Elementos Visuais
+        const gases = document.getElementById('gases');
+        const gasH2o = document.getElementById('gas-h2o');
+        const fogo = document.getElementById('fogo');
+        const vapor = document.getElementById('vapor');
+        const faiscas = document.getElementById('faiscas');
+        const condensador = document.getElementById('condensador');
+        const gotas = document.getElementById('gotas');
+        const aguaSifao = document.getElementById('agua-sifao');
+        const resultado = document.getElementById('resultado');
+
+        // Cards e Botões
+        const cards = [document.getElementById('card-1'), document.getElementById('card-2'), document.getElementById('card-3'), document.getElementById('card-4')];
+        const btns = [document.getElementById('btn-1'), document.getElementById('btn-2'), document.getElementById('btn-3'), document.getElementById('btn-4')];
+
+        function ativarCard(index) {
+            cards.forEach((c, i) => {
+                if (i < index) { c.classList.remove('ativo'); c.classList.add('concluido'); btns[i].disabled = true; }
+                else if (i === index) { c.classList.add('ativo'); c.classList.remove('concluido'); btns[i].disabled = false; }
+                else { c.classList.remove('ativo', 'concluido'); btns[i].disabled = true; }
+            });
+            if(index < 4) {
+                cards[index].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function executarPasso1() {
+            btns[0].innerText = "Gases Inseridos ✓";
+            gases.classList.add('ativo');
+            ativarCard(1); 
+        }
+
+        function executarPasso2() {
+            btns[1].innerText = "Água Fervendo ✓";
+            fogo.classList.add('ativo');
+            
+            // Vapor e H2O surgem após um pequeno delay da fervura
+            setTimeout(() => { 
+                vapor.classList.add('ativo'); 
+                gasH2o.classList.add('ativo');
+            }, 500);
+            
+            ativarCard(2); 
+        }
+
+        function executarPasso3() {
+            btns[2].innerText = "Sistema Rodando ✓";
+            faiscas.classList.add('ativo');
+            condensador.classList.add('ativo');
+            setTimeout(() => { gotas.classList.add('ativo'); }, 800);
+            ativarCard(3); 
+        }
+
+        function executarPasso4() {
+            btns[3].innerText = "Reação Concluída...";
+            btns[3].disabled = true;
+            
+            // A Mágica: A água no sifão muda de cor lentamente
+            aguaSifao.style.fill = "var(--sopa-primordial)";
+            
+            setTimeout(() => {
+                resultado.classList.add('ativo');
+                btns[3].innerText = "Aminoácidos Formados ✓";
+                cards[3].classList.add('concluido');
+            }, 3000);
+        }
+
+        function reiniciar() {
+            // Reseta Visuais
+            gases.classList.remove('ativo');
+            gasH2o.classList.remove('ativo');
+            fogo.classList.remove('ativo');
+            vapor.classList.remove('ativo');
+            faiscas.classList.remove('ativo');
+            condensador.classList.remove('ativo');
+            gotas.classList.remove('ativo');
+            aguaSifao.style.fill = "var(--agua-limpa)";
+            resultado.classList.remove('ativo');
+
+            // Reseta UI
+            btns[0].innerText = "Inserir Gases ☁️";
+            btns[1].innerText = "Ligar Aquecedor 🔥";
+            btns[2].innerText = "Ligar Eletrodos ⚡";
+            btns[3].innerText = "Avançar 1 Semana ⏳";
+            
+            document.querySelector('.area-controles').scrollTo({ top: 0, behavior: 'smooth' });
+            ativarCard(0);
+        }
+    </script>
+</body>
+</html>
+
+
+
+</template>
+
+    <script>
+        function mostrarSimulador(idTemplate, tituloAula, elementoBotao) {
+            // 1. Esconde a tela de boas vindas
+            document.getElementById('boas-vindas').style.display = 'none';
+            
+            // 2. Atualiza o título no topo
+            document.getElementById('titulo-aula').innerText = tituloAula;
+
+            // 3. Mostra o iframe na tela
+            var visor = document.getElementById('visor-tela');
+            visor.style.display = 'block';
+
+            // 4. Pega o HTML de dentro da gaveta correspondente e joga no iframe (Blindagem Anti-Bug)
+            var codigoDoSimulador = document.getElementById(idTemplate).innerHTML;
+            visor.srcdoc = codigoDoSimulador;
+
+            // 5. Destaca o botão clicado no menu
+            var botoes = document.getElementsByClassName('nav-btn');
+            for (var i = 0; i < botoes.length; i++) {
+                botoes[i].classList.remove('ativo');
+            }
+            elementoBotao.classList.add('ativo');
+        }
+    </script>
+</body>
+</html>
